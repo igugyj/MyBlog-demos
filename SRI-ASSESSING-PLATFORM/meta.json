@@ -1,0 +1,13 @@
+{
+  "title": "SRI-assessing-platform",
+  "description": "SIR（Sexual Repression Index）性压抑指数测试网站，题目来自哈佛心理学系社区。 github.com/rstqxq/SIR-assessing-platform",
+  "tags": [
+    "JavaScript",
+    "HTML",
+    "CSS",
+    "Python"
+  ],
+  "author": "rstqxq(原作者) Pfolg(重构为纯前端项目)",
+  "date": "2025-10-03",
+  "published": true
+}

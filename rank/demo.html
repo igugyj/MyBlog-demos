@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <link rel="icon" href="/favicon.png" type="image/x-icon">
+    <link rel="shortcut icon" href="/favicon.png" type="image/x-icon">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>评价页面</title>
+    <link rel="stylesheet" href="src/styles.css">
+</head>
+
+<body>
+    <div class="app">
+        <div class="settings-modal" id="settingsModal">
+            <div class="settings-content">
+                <h3>修改评级标签</h3>
+                <div class="settings-inputs">
+                    <div class="input-group">
+                        <label>评级 1:</label>
+                        <input type="text" id="label1" value="夯">
+                    </div>
+                    <div class="input-group">
+                        <label>评级 2:</label>
+                        <input type="text" id="label2" value="顶级">
+                    </div>
+                    <div class="input-group">
+                        <label>评级 3:</label>
+                        <input type="text" id="label3" value="人上人">
+                    </div>
+                    <div class="input-group">
+                        <label>评级 4:</label>
+                        <input type="text" id="label4" value="NPC">
+                    </div>
+                    <div class="input-group">
+                        <label>评级 5:</label>
+                        <input type="text" id="label5" value="拉完了">
+                    </div>
+                </div>
+                <div class="settings-buttons">
+                    <button onclick="saveLabels()">保存</button>
+                    <button onclick="toggleSettings()">取消</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="ranks-container">
+            <div class="rank-row">
+                <span class="rank-label" id="label1-display" data-rank="hang">夯</span>
+                <div id="hang" class="image-container" ondrop="drop(event, 'hang')" ondragover="allowDrop(event)"></div>
+            </div>
+            <div class="rank-row">
+                <span class="rank-label" id="label2-display" data-rank="dingji">顶级</span>
+                <div id="dingji" class="image-container" ondrop="drop(event, 'dingji')" ondragover="allowDrop(event)">
+                </div>
+            </div>
+            <div class="rank-row">
+                <span class="rank-label" id="label3-display" data-rank="renshangren">人上人</span>
+                <div id="renshangren" class="image-container" ondragover="allowDrop(event)"
+                    ondrop="drop(event, 'renshangren')"></div>
+            </div>
+            <div class="rank-row">
+                <span class="rank-label" id="label4-display" data-rank="npc">NPC</span>
+                <div id="npc" class="image-container" ondragover="allowDrop(event)" ondrop="drop(event, 'npc')"></div>
+            </div>
+            <div class="rank-row">
+                <span class="rank-label" id="label5-display" data-rank="lawanle">拉完了</span>
+                <div id="lawanle" class="image-container" ondragover="allowDrop(event)" ondrop="drop(event, 'lawanle')">
+                </div>
+            </div>
+        </div>
+
+        <div class="unranked-row">
+            <span class="rank-label">待分类</span>
+            <div id="unranked" class="image-container unranked" ondrop="drop(event, 'unranked')"
+                ondragover="allowDrop(event)">
+                <div class="empty-hint">请将图片文件拖拽到此处或点击选择图片</div>
+                <input type="file" id="fileInput" multiple accept="image/*" style="display: none;">
+            </div>
+            <button class="settings-btn" onclick="toggleSettings()">设置</button>
+        </div>
+    </div>
+
+    <script src="src/script.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,783 @@
+:root {
+  --gold: #f0c040;
+  --gold-light: #ffe98a;
+  --gold-dark: #b8860b;
+  --bg: #0a0a0f;
+  --card-bg: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  --card-border: rgba(240, 192, 64, 0.4);
+  --card-w: 180px;
+  --card-h: 260px;
+  --radius-3d: 360px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  font-family: 'Noto Serif SC', serif;
+  user-select: none;
+}
+
+/* ── 星空背景 ── */
+#starfield {
+  position: fixed; inset: 0; z-index: 0;
+  pointer-events: none;
+}
+
+/* ── 场景容器 ── */
+#scene {
+  position: fixed; inset: 0; z-index: 1;
+  display: flex; align-items: center; justify-content: center;
+  perspective: 1200px;
+  perspective-origin: 50% 48%;
+}
+
+/* ── 旋转木马 ── */
+#carousel {
+  position: relative;
+  width: var(--card-w);
+  height: var(--card-h);
+  transform-style: preserve-3d;
+  cursor: grab;
+}
+#carousel.blurred { filter: blur(6px) brightness(0.4); }
+#carousel:active { cursor: grabbing; }
+
+/* ── 单卡片 ── */
+.card {
+  position: absolute;
+  width: var(--card-w);
+  height: var(--card-h);
+  left: 0; top: 0;
+  border-radius: 18px;
+  background: var(--card-bg);
+  border: 1.5px solid var(--card-border);
+  box-shadow:
+    0 0 20px rgba(240,192,64,0.12),
+    0 8px 32px rgba(0,0,0,0.6),
+    inset 0 1px 0 rgba(255,255,255,0.07);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  transform-style: preserve-3d;
+  transition: opacity 0.4s ease, visibility 0.4s ease,filter 0.5s ease;
+  overflow: hidden;
+}
+
+.card::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(240,192,64,0.06) 0%,
+    transparent 50%,
+    rgba(15,52,96,0.3) 100%
+  );
+  border-radius: inherit;
+}
+
+.card::after {
+  content: '';
+  position: absolute;
+  top: 12px; left: 12px; right: 12px; bottom: 12px;
+  border: 1px solid rgba(240,192,64,0.15);
+  border-radius: 12px;
+  pointer-events: none;
+}
+
+.card-deco {
+  position: absolute;
+  top: 18px;
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: rgba(240,192,64,0.35);
+  text-transform: uppercase;
+  font-family: 'Ma Shan Zheng', cursive;
+}
+
+.card-name {
+  font-size: 38px;
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 0 0 18px rgba(240,192,64,0.5), 0 2px 8px rgba(0,0,0,0.8);
+  letter-spacing: 4px;
+  position: relative; z-index: 1;
+  font-family: 'Noto Serif SC', serif;
+}
+
+.card-line {
+  position: absolute;
+  bottom: 38px;
+  width: 60px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  opacity: 0.5;
+}
+
+.card-num {
+  position: absolute;
+  bottom: 18px;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: rgba(240,192,64,0.3);
+  font-family: 'Ma Shan Zheng', cursive;
+}
+
+/* ── 选中卡片（飞向中心） ── */
+#picked-card-wrap {
+  position: fixed;
+  z-index: 100;
+  pointer-events: none;
+  display: flex; align-items: center; justify-content: center;
+  inset: 0;
+  opacity: 0;
+}
+
+#picked-card {
+  width: 240px;
+  height: 340px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  border: 2px solid var(--gold);
+  box-shadow:
+    0 0 60px rgba(240,192,64,0.35),
+    0 0 120px rgba(240,192,64,0.15),
+    0 20px 60px rgba(0,0,0,0.8),
+    inset 0 1px 0 rgba(255,255,255,0.1);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  position: relative;
+  overflow: visible;
+  transform: scale(0.3) translateY(200px);
+  transition: none;
+}
+
+#picked-card.fly-in {
+  animation: flyIn 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+#picked-card.fly-out {
+  animation: flyOut 0.5s cubic-bezier(0.55, 0, 1, 0.45) forwards;
+}
+
+@keyframes flyIn {
+  0%   { transform: scale(0.3) translateY(200px); opacity: 0.2; }
+  60%  { transform: scale(1.08) translateY(-10px); opacity: 1; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+@keyframes flyOut {
+  0%   { transform: scale(1) translateY(0); opacity: 1; }
+  100% { transform: scale(0.3) translateY(200px); opacity: 0; }
+}
+
+#picked-card::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(240,192,64,0.1) 0%,
+    transparent 50%,
+    rgba(15,52,96,0.3) 100%
+  );
+  border-radius: inherit;
+}
+
+#picked-card::after {
+  content: '';
+  position: absolute;
+  top: 16px; left: 16px; right: 16px; bottom: 16px;
+  border: 1px solid rgba(240,192,64,0.25);
+  border-radius: 14px;
+}
+
+#picked-name {
+  font-size: 52px;
+  font-weight: 900;
+  color: #fff;
+  text-shadow:
+    0 0 30px rgba(240,192,64,0.8),
+    0 0 60px rgba(240,192,64,0.4),
+    0 2px 8px rgba(0,0,0,0.9);
+  letter-spacing: 6px;
+  position: relative; z-index: 2;
+  font-family: 'Noto Serif SC', serif;
+  writing-mode: horizontal-tb;
+  text-orientation: mixed;
+}
+
+#picked-deco {
+  position: absolute;
+  top: 22px;
+  font-size: 12px;
+  letter-spacing: 4px;
+  color: rgba(240,192,64,0.5);
+  font-family: 'Ma Shan Zheng', cursive;
+  z-index: 2;
+}
+
+#picked-line {
+  position: absolute;
+  bottom: 44px;
+  width: 80px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  z-index: 2;
+}
+
+/* ── 金光环 ── */
+#gold-ring {
+  position: absolute;
+  width: 420px; height: 420px;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  opacity: 0;
+  z-index: 1;
+  transition: opacity 0.5s ease 0.6s;
+}
+
+#gold-ring.visible { opacity: 1; }
+
+.ring-particle {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 6px 2px var(--gold-light);
+}
+
+/* ── 光芒SVG轨道 ── */
+#ring-svg {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  animation: spin-ring 3s linear infinite;
+}
+
+#ring-svg-rev {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  animation: spin-ring 5s linear infinite reverse;
+}
+
+@keyframes spin-ring {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* ── 无数据提示 ── */
+#no-data {
+  position: fixed; inset: 0; z-index: 200;
+  display: none;
+  flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 20px;
+}
+
+#no-data.visible { display: flex; }
+
+#no-data-icon {
+  font-size: 64px;
+  opacity: 0.4;
+}
+
+#no-data-text {
+  font-size: 28px;
+  font-weight: 700;
+  color: rgba(240,192,64,0.5);
+  letter-spacing: 6px;
+  font-family: 'Noto Serif SC', serif;
+}
+
+#no-data-sub {
+  font-size: 13px;
+  color: rgba(255,255,255,0.2);
+  letter-spacing: 3px;
+}
+
+/* ── 底部提示 ── */
+#hint {
+  position: fixed;
+  bottom: 28px; right: 32px;
+  z-index: 50;
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: rgba(255,255,255,0.18);
+  font-family: 'Noto Serif SC', serif;
+  pointer-events: none;
+  line-height: 1.8;
+  text-align: right;
+  transition: opacity 0.5s;
+}
+
+#hint.hidden { opacity: 0; }
+
+/* ── 标题 ── */
+#title {
+  position: fixed;
+  top: 32px; left: 50%;
+  transform: translateX(-50%);
+  z-index: 50;
+  font-family: 'Ma Shan Zheng', cursive;
+  font-size: 18px;
+  letter-spacing: 8px;
+  color: rgba(240,192,64,0.3);
+  pointer-events: none;
+  white-space: nowrap;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ── 数量徽章（数据量超限时显示） ── */
+#count-badge {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 2px;
+  color: rgba(240,192,64,0.5);
+  background: rgba(240,192,64,0.06);
+  border: 1px solid rgba(240,192,64,0.15);
+  border-radius: 20px;
+  padding: 3px 14px;
+  display: none;
+  white-space: nowrap;
+}
+
+#count-badge.visible { display: inline-block; }
+
+/* ── 遮罩模糊层 ── */
+#overlay {
+  position: fixed; inset: 0; z-index: 90;
+  backdrop-filter: blur(0px) brightness(1);
+  background: rgba(0,0,0,0);
+  pointer-events: none;
+  transition: backdrop-filter 0.5s ease, background 0.5s ease;
+}
+
+#overlay.active {
+  backdrop-filter: blur(3px) brightness(0.5);
+  background: rgba(0,0,0,0.3);
+  pointer-events: all;
+}
+
+/* ── 配置菜单 ── */
+#config-btn {
+  position: fixed;
+  top: 32px;
+  right: 32px;
+  z-index: 50;
+  font-size: 24px;
+  cursor: pointer;
+  opacity: 0.5;
+  transition: opacity 0.3s ease;
+  user-select: none;
+}
+
+#config-btn:hover {
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+#config-menu {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 100;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  border: 2px solid var(--gold);
+  border-radius: 16px;
+  padding: 0;
+  width: 500px;
+  max-width: 90vw;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+}
+
+#config-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px;
+  border-bottom: 1px solid rgba(240,192,64,0.2);
+  background: rgba(0,0,0,0.2);
+}
+
+#config-header span {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--gold);
+  letter-spacing: 2px;
+}
+
+#close-config {
+  background: none;
+  border: none;
+  color: var(--gold);
+  font-size: 24px;
+  cursor: pointer;
+  padding: 0;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: background 0.3s ease;
+}
+
+#close-config:hover {
+  background: rgba(240,192,64,0.1);
+}
+
+.config-section {
+  border-bottom: 1px solid rgba(240,192,64,0.1);
+}
+
+.config-section:last-child {
+  border-bottom: none;
+}
+
+.config-title {
+  padding: 15px 20px;
+  background: rgba(0,0,0,0.1);
+  cursor: pointer;
+  user-select: none;
+  font-weight: 600;
+  color: var(--gold);
+  letter-spacing: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.config-title::after {
+  content: '▼';
+  font-size: 12px;
+  transition: transform 0.3s ease;
+}
+
+.config-section.collapsed .config-title::after {
+  transform: rotate(-90deg);
+}
+
+.config-content {
+  padding: 0 20px;
+  max-height: 300px;
+  overflow-y: auto;
+  transition: max-height 0.3s ease, padding 0.3s ease;
+}
+
+.config-section.collapsed .config-content {
+  max-height: 0;
+  padding: 0 20px;
+  overflow: hidden;
+}
+
+.config-item {
+  margin: 15px 0;
+}
+
+.config-item label {
+  display: block;
+  margin-bottom: 8px;
+  color: rgba(255,255,255,0.9);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.config-item input[type="text"],
+.config-item input[type="number"],
+.config-item textarea {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid rgba(240,192,64,0.3);
+  border-radius: 8px;
+  background: rgba(0,0,0,0.3);
+  color: white;
+  font-size: 14px;
+  transition: border-color 0.3s ease;
+}
+
+.config-item input:focus,
+.config-item textarea:focus {
+  outline: none;
+  border-color: var(--gold);
+}
+
+.config-item textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.config-item input[type="range"] {
+  width: 60%;
+  margin-right: 10px;
+}
+
+.config-item input[type="checkbox"] {
+  width: auto;
+  margin-left: 10px;
+}
+
+.config-item button {
+  background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%);
+  border: none;
+  color: black;
+  padding: 10px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: transform 0.2s ease;
+  margin: 5px;
+}
+
+.config-item button:hover {
+  transform: translateY(-2px);
+}
+
+.config-desc {
+  font-size: 12px;
+  color: rgba(255,255,255,0.6);
+  line-height: 1.5;
+  background: rgba(0,0,0,0.2);
+  padding: 10px;
+  border-radius: 6px;
+  border-left: 3px solid var(--gold);
+}
+
+/* ── 文件上传区域 ── */
+#upload-area {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 100;
+}
+
+#upload-container {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  border: 2px solid var(--gold);
+  border-radius: 20px;
+  padding: 50px 40px;
+  text-align: center;
+  color: white;
+  box-shadow:
+    0 0 40px rgba(240,192,64,0.2),
+    0 20px 60px rgba(0,0,0,0.8),
+    inset 0 1px 0 rgba(255,255,255,0.1);
+  position: relative;
+  min-width: 400px;
+}
+
+#upload-container::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(240,192,64,0.06) 0%,
+    transparent 50%,
+    rgba(15,52,96,0.3) 100%
+  );
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+#upload-icon {
+  font-size: 64px;
+  margin-bottom: 25px;
+  filter: drop-shadow(0 0 10px rgba(240,192,64,0.5));
+}
+
+#upload-text {
+  font-size: 28px;
+  font-weight: 900;
+  margin-bottom: 12px;
+  color: var(--gold);
+  text-shadow: 0 0 20px rgba(240,192,64,0.5);
+  letter-spacing: 2px;
+  font-family: 'Noto Serif SC', serif;
+}
+
+#upload-sub {
+  font-size: 15px;
+  color: rgba(255,255,255,0.8);
+  margin-bottom: 30px;
+  line-height: 1.6;
+  letter-spacing: 1px;
+}
+
+/* 金色按钮样式 */
+.gold-button {
+  background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%);
+  border: none;
+  color: black;
+  padding: 15px 30px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 16px;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow:
+    0 4px 15px rgba(240,192,64,0.3),
+    0 0 20px rgba(240,192,64,0.1);
+  position: relative;
+  overflow: hidden;
+}
+
+.gold-button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+  transition: left 0.5s ease;
+}
+
+.gold-button:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 8px 25px rgba(240,192,64,0.4),
+    0 0 30px rgba(240,192,64,0.2);
+}
+
+.gold-button:hover::before {
+  left: 100%;
+}
+
+.gold-button:active {
+  transform: translateY(-1px);
+}
+
+.btn-icon {
+  font-size: 18px;
+}
+
+.btn-text {
+  letter-spacing: 1px;
+}
+
+/* 上传选项 */
+.upload-options {
+  margin-top: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  color: rgba(255,255,255,0.6);
+  font-size: 14px;
+}
+
+.text-button {
+  background: none;
+  border: none;
+  color: var(--gold);
+  cursor: pointer;
+  font-size: 14px;
+  text-decoration: underline;
+  transition: color 0.3s ease;
+  padding: 5px 10px;
+  border-radius: 6px;
+}
+
+.text-button:hover {
+  color: var(--gold-light);
+  background: rgba(240,192,64,0.1);
+}
+
+/* ── 手动输入区域 ── */
+#manual-input {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 100;
+}
+
+.manual-container {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  border: 2px solid var(--gold);
+  border-radius: 20px;
+  padding: 40px;
+  color: white;
+  box-shadow:
+    0 0 40px rgba(240,192,64,0.2),
+    0 20px 60px rgba(0,0,0,0.8),
+    inset 0 1px 0 rgba(255,255,255,0.1);
+  position: relative;
+  min-width: 500px;
+}
+
+.manual-container::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(240,192,64,0.06) 0%,
+    transparent 50%,
+    rgba(15,52,96,0.3) 100%
+  );
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.manual-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 25px;
+}
+
+.manual-header > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.manual-icon {
+  font-size: 24px;
+  filter: drop-shadow(0 0 8px rgba(240,192,64,0.5));
+}
+
+.manual-title {
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--gold);
+  text-shadow: 0 0 15px rgba(240,192,64,0.5);
+  letter-spacing: 1px;
+  font-family: 'Noto Serif SC', serif;
+}
+
+#name-input {
+  width: 100%;
+  height: 200px;
+  background: rgba(0,0,0,0.3);
+  border: 1px solid rgba(240,192,64,0.4);
+  border-radius: 12px;
+  color: white;
+  padding: 20px;
+  font-size: 15px;
+  resize: vertical;
+  margin-bottom: 25px;
+  font-family: 'Noto Serif SC', serif;
+  line-height: 1.6;
+  transition: border-color 0.3s ease;
+}
+
+#name-input:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 10px rgba(240,192,64,0.3);
+}
+
+#name-input::placeholder {
+  color: rgba(255,255,255,0.4);
+}

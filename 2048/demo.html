@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <link rel="icon" href="/favicon.png" type="image/x-icon">
+  <link rel="shortcut icon" href="/favicon.png" type="image/x-icon">
+  <meta charset="utf-8">
+  <meta name="renderer" content="webkit">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+  <title>Demo 2048</title>
+  <link rel="stylesheet" href="style2048.css">
+</head>
+
+
+<body>
+  <div class="game-container">
+    <div class="game-header">
+      <h1 class="game-title">2048</h1>
+      <div class="score-panel">
+
+        <div class="score-box">
+          <span class="score-label">分数</span>
+          <span id="score-value" class="score-value">0</span>
+        </div>
+        <button class="restart-btn" aria-label="返回主页" onclick="window.location.href='/'">
+          🏠︎
+        </button>
+        <button id="restart-btn" class="restart-btn" aria-label="重新开始">↻</button>
+      </div>
+    </div>
+    <div id="game-board" class="game-board"></div>
+    <div id="game-over-message" class="game-over-message">游戏结束</div>
+    <div class="hint">使用 ← ↑ → ↓ 方向键移动</div>
+  </div>
+</body>
+<script src="script2048.js"></script>
+
+
+</html>

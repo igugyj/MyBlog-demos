@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" href="/favicon.png" type="image/x-icon">
+  <link rel="shortcut icon" href="/favicon.png" type="image/x-icon">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo 随机点名</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;700;900&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+
+<body>
+
+  <canvas id="starfield"></canvas>
+  <div id="title">
+    <span>随机点名系统</span>
+    <span id="count-badge"></span>
+  </div>
+
+  <div id="scene">
+    <div id="carousel"></div>
+  </div>
+
+  <div id="overlay"></div>
+
+  <!-- 选中卡片 -->
+  <div id="picked-card-wrap">
+    <div id="gold-ring">
+      <svg id="ring-svg" viewBox="0 0 420 420" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <filter id="glow">
+            <feGaussianBlur stdDeviation="3" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+        <!-- 外轨道光珠 -->
+        <circle cx="210" cy="10" r="5" fill="#ffe98a" filter="url(#glow)" opacity="1" />
+        <circle cx="370" cy="80" r="3.5" fill="#f0c040" filter="url(#glow)" opacity="0.8" />
+        <circle cx="410" cy="210" r="5" fill="#ffe98a" filter="url(#glow)" opacity="1" />
+        <circle cx="370" cy="340" r="3.5" fill="#f0c040" filter="url(#glow)" opacity="0.8" />
+        <circle cx="210" cy="410" r="5" fill="#ffe98a" filter="url(#glow)" opacity="1" />
+        <circle cx="50" cy="340" r="3.5" fill="#f0c040" filter="url(#glow)" opacity="0.8" />
+        <circle cx="10" cy="210" r="5" fill="#ffe98a" filter="url(#glow)" opacity="1" />
+        <circle cx="50" cy="80" r="3.5" fill="#f0c040" filter="url(#glow)" opacity="0.8" />
+        <!-- 光弧 -->
+        <path d="M210,10 A200,200 0 0,1 410,210" stroke="url(#arcGrad1)" stroke-width="2" fill="none"
+          filter="url(#glow)" opacity="0.7" />
+        <path d="M410,210 A200,200 0 0,1 210,410" stroke="url(#arcGrad2)" stroke-width="1.5" fill="none"
+          opacity="0.4" />
+        <path d="M210,410 A200,200 0 0,1 10,210" stroke="url(#arcGrad1)" stroke-width="2" fill="none"
+          filter="url(#glow)" opacity="0.7" />
+        <path d="M10,210 A200,200 0 0,1 210,10" stroke="url(#arcGrad2)" stroke-width="1.5" fill="none" opacity="0.4" />
+        <defs>
+          <linearGradient id="arcGrad1" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ffe98a" />
+            <stop offset="100%" stop-color="transparent" />
+          </linearGradient>
+          <linearGradient id="arcGrad2" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#f0c040" stop-opacity="0.3" />
+            <stop offset="100%" stop-color="transparent" />
+          </linearGradient>
+        </defs>
+      </svg>
+
+      <svg id="ring-svg-rev" viewBox="0 0 420 420" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <filter id="glow2">
+            <feGaussianBlur stdDeviation="4" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+        <circle cx="210" cy="30" r="4" fill="#ffd700" filter="url(#glow2)" opacity="0.9" />
+        <circle cx="350" cy="100" r="6" fill="#ffe98a" filter="url(#glow2)" opacity="1" />
+        <circle cx="390" cy="250" r="4" fill="#ffd700" filter="url(#glow2)" opacity="0.9" />
+        <circle cx="290" cy="390" r="6" fill="#ffe98a" filter="url(#glow2)" opacity="1" />
+        <circle cx="130" cy="390" r="4" fill="#ffd700" filter="url(#glow2)" opacity="0.9" />
+        <circle cx="30" cy="250" r="6" fill="#ffe98a" filter="url(#glow2)" opacity="1" />
+        <circle cx="70" cy="100" r="4" fill="#ffd700" filter="url(#glow2)" opacity="0.9" />
+        <path d="M210,30 A180,180 0 0,0 390,210" stroke="#ffd700" stroke-width="2.5" fill="none" filter="url(#glow2)"
+          opacity="0.6" />
+        <path d="M390,210 A180,180 0 0,0 210,390" stroke="#ffd700" stroke-width="1.5" fill="none" opacity="0.3" />
+        <path d="M210,390 A180,180 0 0,0 30,210" stroke="#ffd700" stroke-width="2.5" fill="none" filter="url(#glow2)"
+          opacity="0.6" />
+        <path d="M30,210  A180,180 0 0,0 210,30" stroke="#ffd700" stroke-width="1.5" fill="none" opacity="0.3" />
+      </svg>
+    </div>
+
+    <div id="picked-card">
+      <span id="picked-deco">✦ CARD ✦</span>
+      <span id="picked-name"></span>
+      <div id="picked-line"></div>
+    </div>
+  </div>
+
+  <!-- 无数据 -->
+  <div id="no-data">
+    <div id="no-data-icon">📭</div>
+    <div id="no-data-text">没有数据</div>
+    <div id="no-data-sub">请上传名单文件或手动输入姓名</div>
+  </div>
+
+  <!-- 文件上传区域 -->
+  <div id="upload-area" style="display: none;">
+    <div id="upload-container">
+      <div id="upload-icon">📤</div>
+      <div id="upload-text">上传名单文件</div>
+      <div id="upload-sub">支持 .txt 文件，每行一个姓名</div>
+      <input type="file" id="file-input" accept=".txt" style="display: none;">
+      <button id="upload-btn" class="gold-button">
+        <span class="btn-icon">📁</span>
+        <span class="btn-text">选择文件</span>
+      </button>
+      <div class="upload-options">
+        <span>或</span>
+        <button id="manual-toggle" class="text-button">手动输入名单</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 手动输入区域 -->
+  <div id="manual-input" style="display: none;">
+    <div class="manual-container">
+      <div class="manual-header">
+        <div class="manual-icon">✏️</div>
+        <div class="manual-title">手动输入名单</div>
+        <button id="back-to-upload" class="text-button">← 返回上传</button>
+      </div>
+      <textarea id="name-input" placeholder="每行输入一个姓名&#10;例如：&#10;张三&#10;李四&#10;王五"></textarea>
+      <button id="confirm-names" class="gold-button">
+        <span class="btn-icon">✅</span>
+        <span class="btn-text">确认名单</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 配置菜单按钮 -->
+  <div id="config-btn">⚙️</div>
+
+  <!-- 配置菜单 -->
+  <div id="config-menu" style="display: none;">
+    <div id="config-header">
+      <span>系统配置</span>
+      <button id="close-config">×</button>
+    </div>
+
+    <div class="config-section">
+      <div class="config-title">数据管理</div>
+      <div class="config-content">
+        <div class="config-item">
+          <label>上传名单文件</label>
+          <input type="file" id="config-file-input" accept=".txt">
+        </div>
+        <div class="config-item">
+          <label>手动输入名单</label>
+          <textarea id="config-name-input" placeholder="每行一个姓名"></textarea>
+          <button id="config-confirm-names">确认名单</button>
+        </div>
+        <div class="config-item">
+          <label>数据格式要求</label>
+          <div class="config-desc">
+            • 支持 .txt 文件格式<br>
+            • 每行输入一个姓名<br>
+            • 支持中英文、数字<br>
+            • 自动去除空行和首尾空格
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="config-section">
+      <div class="config-title">显示设置</div>
+      <div class="config-content">
+        <div class="config-item">
+          <label for="max-cards">最大显示卡片数</label>
+          <input type="number" id="max-cards" min="4" max="50" value="16">
+        </div>
+        <div class="config-item">
+          <label for="rot-y">旋转角度 (Y轴)</label>
+          <input type="range" id="rot-y" min="0" max="360" value="0">
+          <span id="rot-y-value">0°</span>
+        </div>
+        <div class="config-item">
+          <label for="auto-rotate">自动旋转</label>
+          <input type="checkbox" id="auto-rotate" checked>
+        </div>
+        <div class="config-item">
+          <label for="auto-speed">旋转速度</label>
+          <input type="range" id="auto-speed" min="0.1" max="1" step="0.05" value="0.25">
+          <span id="auto-speed-value">0.25</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 提示 -->
+  <div id="hint">
+    空格键 抽卡 / 放回<br />
+    拖拽 旋转卡组<br />
+    ⚙️ 配置菜单
+  </div>
+
+  <script src="assets/script.js"></script>
+</body>
+
+</html>
